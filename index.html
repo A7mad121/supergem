@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوبر جيم</title>
+<style>
+:root{--bg:#f6f5ff;--card:#fff;--ink:#1d1740;--main:#5b2bd9;--gold:#ffc53d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:var(--main);color:#fff;padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+header b{margin-inline-end:auto;font-size:1.3rem}
+header a{color:#fff;text-decoration:none}
+main{max-width:960px;margin:auto;padding:16px}
+.hero{text-align:center;padding:40px 0}
+.hero h1{font-size:2rem;margin:0}
+.btn{display:inline-block;background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.card{background:var(--card);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 2px 8px #0001}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.card div{padding:10px 12px}
+.sold{color:#c0262d;font-weight:700}
+.gallery img{width:100%;border-radius:12px;margin-bottom:10px}
+form{display:grid;gap:10px;max-width:420px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>💎<b id="brand"></b><a href="#home">الرئيسية</a><a href="#accounts">الحسابات</a></header>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ===== عدّل هذه الأسطر فقط =====
+const URL_ = "https://mpditoyrigdazrzjgxfj.supabase.co";
+const KEY = "sb_publishable_hKGiErN1ulPkbs8jXQXGIw_nC-yfJQi";
+const NAME = "سوبر جيم";
+const INSTA = "el.p.store";
+// ===============================
+const app = document.getElementById("app");
+document.getElementById("brand").textContent = NAME;
+const db = URL_.startsWith("http") ? supabase.createClient(URL_, KEY) : null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const games = ["Clash of Clans","Clash Royale","Brawl Stars"];
+const options = games.map(g => `<option>${g}</option>`).join("");
+
+async function list(filter) {
+  let q = db.from("accounts").select("*").order("created_at", {ascending:false});
+  if (filter) q = q.eq("game", filter);
+  const {data, error} = await q;
+  if (error) throw error;
+  return data;
+}
+const card = a => `<a class="card" href="#a-${a.id}"><img loading="lazy" src="${esc(a.images[0])}" alt=""><div><b>${esc(a.title)}</b><br>${esc(a.game)}<br>${a.sold ? '<span class="sold">تم البيع</span>' : esc(a.price)}</div></a>`;
+
+async function render() {
+  const h = location.hash.slice(1) || "home";
+  if (!db) { app.innerHTML = "<p>الموقع غير مربوط بعد: ضع رابط ومفتاح Supabase داخل الملف.</p>"; return; }
+  try {
+    if (h === "home") {
+      const items = (await list()).slice(0, 4);
+      app.innerHTML = `<div class="hero"><div style="font-size:90px">💎</div><h1>حسابك الأسطوري يبدأ من هنا</h1><p>حسابات كلاش أوف كلانس وكلاش رويال وبراول ستارز</p><a class="btn" href="#accounts">تصفح الحسابات</a></div><h2>أحدث الحسابات</h2><div class="grid">${items.map(card).join("") || "لا توجد حسابات بعد"}</div>`;
+    } else if (h === "accounts") {
+      app.innerHTML = `<select id="f"><option value="">كل الألعاب</option>${options}</select><p></p><div class="grid" id="g"></div>`;
+      const show = async () => g.innerHTML = (await list(f.value)).map(card).join("") || "لا توجد حسابات";
+      const f = document.getElementById("f"), g = document.getElementById("g");
+      f.onchange = show; await show();
+    } else if (h.startsWith("a-")) {
+      const a = (await list()).find(x => String(x.id) === h.slice(2));
+      if (!a) { app.textContent = "الحساب غير موجود"; return; }
+      app.innerHTML = `<h2>${esc(a.title)}</h2><p>${esc(a.game)} | ${a.sold ? '<span class="sold">تم البيع</span>' : esc(a.price)}</p><p style="white-space:pre-line">${esc(a.details)}</p>${a.sold ? "" : `<a class="btn" href="https://ig.me/m/${INSTA}">اطلب عبر إنستغرام</a>`}<p></p><div class="gallery">${a.images.map(u => `<img loading="lazy" src="${esc(u)}" alt="">`).join("")}</div>`;
+    } else if (h === "admin") await admin();
+  } catch (e) { app.textContent = "تعذر التحميل: " + e.message; }
+}
+
+async function admin() {
+  const {data:{session}} = await db.auth.getSession();
+  if (!session) {
+    app.innerHTML = `<h2>دخول المالك</h2><form id="login"><input name="email" type="email" placeholder="البريد" required><input name="password" type="password" placeholder="كلمة المرور" required><button class="btn">دخول</button></form>`;
+    document.getElementById("login").onsubmit = async e => {
+      e.preventDefault();
+      const {error} = await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+      error ? alert("بيانات الدخول غير صحيحة") : render();
+    };
+    return;
+  }
+  const items = await list();
+  app.innerHTML = `<h2>نشر حساب</h2><form id="add"><input name="title" placeholder="العنوان، مثل: تاون هول 18" required><select name="game">${options}</select><input name="price" placeholder="السعر" required><textarea name="details" rows="4" placeholder="التفاصيل"></textarea><input name="photos" type="file" accept="image/*" multiple required><button class="btn">نشر</button></form><h2>حساباتي</h2>${items.map(a => `<p>${esc(a.title)} <button data-s="${a.id}">${a.sold ? "إعادة للعرض" : "تم البيع"}</button> <button data-d="${a.id}">حذف</button></p>`).join("")}<button id="out">خروج</button>`;
+  document.getElementById("out").onclick = async () => { await db.auth.signOut(); render(); };
+  document.getElementById("add").onsubmit = async e => {
+    e.preventDefault();
+    const form = new FormData(e.target), btn = e.target.querySelector("button");
+    btn.disabled = true; btn.textContent = "جارٍ النشر…";
+    try {
+      const images = [];
+      for (const file of form.getAll("photos")) {
+        const path = crypto.randomUUID() + "." + file.name.split(".").pop();
+        const {error} = await db.storage.from("photos").upload(path, file);
+        if (error) throw error;
+        images.push(db.storage.from("photos").getPublicUrl(path).data.publicUrl);
+      }
+      const {error} = await db.from("accounts").insert({title:form.get("title"), game:form.get("game"), price:form.get("price"), details:form.get("details"), images});
+      if (error) throw error;
+      alert("تم النشر"); render();
+    } catch (err) { alert("لم يتم النشر: " + err.message); btn.disabled = false; btn.textContent = "نشر"; }
+  };
+  app.querySelectorAll("[data-s],[data-d]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.s || b.dataset.d, a = items.find(x => String(x.id) === id);
+    if (b.dataset.d && !confirm("حذف الحساب؟")) return;
+    const t = db.from("accounts");
+    const {error} = await (b.dataset.d ? t.delete() : t.update({sold: !a.sold})).eq("id", id);
+    error ? alert(error.message) : render();
+  });
+}
+window.onhashchange = render;
+render();
+</script>
+</body>
+</html>
