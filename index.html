@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,70 +7,87 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:#0b0d17}
 body{margin:0;min-height:100vh;font-family:system-ui,Tahoma,sans-serif;color:#eef0ff;line-height:1.7;text-align:center;background:radial-gradient(circle at top,#232052,#0b0d17 65%) no-repeat #0b0d17}
-header{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 20px;padding:14px;border-bottom:1px solid #ffffff14}
+header{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:14px;border-bottom:1px solid #ffffff14}
 header b{width:100%;font-size:1.4rem}
-header a{color:#eef0ff;text-decoration:none}
+a{color:#eef0ff;text-decoration:none}
 main{max-width:960px;margin:auto;padding:16px 16px 110px}
 .hero{padding:28px 0}
 .hero h1{font-size:1.9rem;margin:8px 0;background:linear-gradient(90deg,#22d3ee,#c084fc);-webkit-background-clip:text;color:transparent}
-.btn,button{display:inline-block;background:linear-gradient(90deg,#7c5cff,#22d3ee);color:#fff;border:0;border-radius:99px;padding:10px 24px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn,button{display:inline-block;background:linear-gradient(90deg,#7c5cff,#22d3ee);color:#fff;border:0;border-radius:99px;padding:10px 24px;font:inherit;font-weight:700;cursor:pointer}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.card{width:240px;background:#161a2b;border:1px solid #ffffff14;border-radius:18px;overflow:hidden;color:inherit;text-decoration:none}
+.card{width:240px;background:#161a2b;border:1px solid #ffffff14;border-radius:18px;overflow:hidden}
 .card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .card div{padding:12px}
 .price{color:#22d3ee;font-weight:700}
 .sold{color:#ff6b81;font-weight:700}
-.gallery img{width:100%;max-width:600px;border-radius:16px;margin-bottom:12px}
-form{display:grid;gap:10px;max-width:420px;margin:auto}
+.info{max-width:420px;margin:12px auto;background:#161a2b;border-radius:16px;padding:8px}
+.gallery img{width:100%;max-width:600px;border-radius:16px;margin-bottom:12px;cursor:zoom-in}
+form,.tools{display:grid;gap:10px;max-width:420px;margin:0 auto 16px}
 input,select,textarea{font:inherit;text-align:center;padding:11px;background:#161a2b;color:#eef0ff;border:1px solid #ffffff26;border-radius:12px}
-.float{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);font-size:1.3rem;padding:14px 40px;white-space:nowrap;border:2px solid #fff;box-shadow:0 6px 20px #000a}
+.float{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);font-size:1.3rem;padding:14px 40px;white-space:nowrap;border:2px solid #fff}
+#box{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+#box img{max-width:96%;max-height:78vh}
 </style>
 </head>
 <body>
-<header><b id="brand"></b><a href="#home">الرئيسية</a><a href="#accounts">الحسابات</a></header>
+<header><b>💎 سوبر جيم</b><a href="#home">الرئيسية</a><a href="#accounts">الحسابات</a></header>
 <main id="app"></main>
 <a class="btn float" id="ask" href="https://ig.me/m/el.p.store">💬 استفسر الآن</a>
+<div id="box" hidden><img id="big" alt=""><div><button id="prev">السابق</button> <button id="close">✕</button> <button id="next">التالي</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const URL_ = "https://mpditoyrigdazrzjgxfj.supabase.co";
-const KEY = "sb_publishable_hKGiErN1ulPkbs8jXQXGIw_nC-yfJQi";
-const NAME = "سوبر جيم";
+const db = supabase.createClient("https://mpditoyrigdazrzjgxfj.supabase.co", "sb_publishable_hKGiErN1ulPkbs8jXQXGIw_nC-yfJQi");
 const INSTA = "el.p.store";
-const app = document.getElementById("app");
-document.getElementById("brand").textContent = "💎 " + NAME;
-const db = supabase.createClient(URL_, KEY);
+const $ = id => document.getElementById(id);
+const app = $("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const options = ["Clash of Clans","Clash Royale","Brawl Stars"].map(g => `<option>${g}</option>`).join("");
+const num = s => parseFloat(String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g, "")) || 0;
+const price = a => a.sold ? '<span class="sold">تم البيع</span>' : `<span class="price">${esc(a.price)}</span>`;
+const card = a => `<a class="card" href="#a-${a.id}"><img loading="lazy" src="${esc(a.images[0])}" alt=""><div><b>${esc(a.title)}</b><br>${esc(a.game)}<br>${a.level ? "المستوى: " + esc(a.level) + "<br>" : ""}${price(a)}</div></a>`;
+const info = a => [["المستوى",a.level],["الأبطال",a.heroes],["الجواهر / الكؤوس",a.gems],["تغيير البريد",a.transfer]].filter(x => x[1]).map(x => `<div><b>${x[0]}:</b> ${esc(x[1])}</div>`).join("");
 
-async function list(filter) {
-  let q = db.from("accounts").select("*").order("created_at", {ascending:false});
-  if (filter) q = q.eq("game", filter);
-  const {data, error} = await q;
+let pics = [], at = 0;
+const zoom = i => { at = (i + pics.length) % pics.length; $("big").src = pics[at]; $("box").hidden = false; };
+$("next").onclick = () => zoom(at + 1);
+$("prev").onclick = () => zoom(at - 1);
+$("close").onclick = () => $("box").hidden = true;
+
+async function list() {
+  const {data, error} = await db.from("accounts").select("*").order("created_at", {ascending:false});
   if (error) throw error;
   return data;
 }
-const price = a => a.sold ? '<span class="sold">تم البيع</span>' : `<span class="price">${esc(a.price)}</span>`;
-const card = a => `<a class="card" href="#a-${a.id}"><img loading="lazy" src="${esc(a.images[0])}" alt=""><div><b>${esc(a.title)}</b><br>${esc(a.game)}<br>${price(a)}</div></a>`;
 
 async function render() {
   const h = location.hash.slice(1) || "home";
-  document.getElementById("ask").hidden = h === "admin" || h.startsWith("a-");
+  $("box").hidden = true;
+  $("ask").hidden = h === "admin" || h.startsWith("a-");
   try {
+    if (h === "admin") return await admin();
+    const all = await list();
     if (h === "home") {
-      const items = (await list()).slice(0, 4);
-      app.innerHTML = `<div class="hero"><div style="font-size:72px">💎</div><h1>حسابك الأسطوري يبدأ من هنا</h1><p>حسابات كلاش أوف كلانس وكلاش رويال وبراول ستارز</p><a class="btn" href="#accounts">تصفح الحسابات</a></div><h2>أحدث الحسابات</h2><div class="grid">${items.map(card).join("") || "لا توجد حسابات بعد"}</div>`;
+      app.innerHTML = `<div class="hero"><div style="font-size:72px">💎</div><h1>حسابك الأسطوري يبدأ من هنا</h1><p>حسابات كلاش أوف كلانس وكلاش رويال وبراول ستارز</p><a class="btn" href="#accounts">تصفح الحسابات</a></div><h2>أحدث الحسابات</h2><div class="grid">${all.slice(0,4).map(card).join("") || "لا توجد حسابات بعد"}</div>`;
     } else if (h === "accounts") {
-      app.innerHTML = `<select id="f"><option value="">كل الألعاب</option>${options}</select><p></p><div class="grid" id="g"></div>`;
-      const f = document.getElementById("f"), g = document.getElementById("g");
-      const show = async () => g.innerHTML = (await list(f.value)).map(card).join("") || "لا توجد حسابات";
-      f.onchange = show; await show();
-    } else if (h.startsWith("a-")) {
-      const a = (await list()).find(x => String(x.id) === h.slice(2));
+      app.innerHTML = `<div class="tools"><input id="q" placeholder="ابحث عن حساب"><select id="f"><option value="">كل الألعاب</option>${options}</select><select id="s"><option value="new">الأحدث</option><option value="low">السعر: من الأقل</option><option value="high">السعر: من الأعلى</option></select><label><input type="checkbox" id="only"> المتاح فقط</label></div><div class="grid" id="g"></div>`;
+      const show = () => {
+        const q = $("q").value.trim().toLowerCase();
+        const r = all.filter(a => (!$("f").value || a.game === $("f").value) && (!$("only").checked || !a.sold) && [a.title,a.details,a.level,a.heroes,a.gems].join(" ").toLowerCase().includes(q));
+        if ($("s").value !== "new") r.sort((x,y) => ($("s").value === "low" ? 1 : -1) * (num(x.price) - num(y.price)));
+        $("g").innerHTML = r.map(card).join("") || "لا توجد نتائج";
+      };
+      ["q","f","s","only"].forEach(id => $(id).oninput = show);
+      show();
+    } else {
+      const a = all.find(x => "a-" + x.id === h);
       if (!a) { app.textContent = "الحساب غير موجود"; return; }
-      app.innerHTML = `<h2>${esc(a.title)}</h2><p>${esc(a.game)} | ${price(a)}</p><p style="white-space:pre-line">${esc(a.details)}</p>${a.sold ? "" : `<a class="btn" href="https://ig.me/m/${INSTA}">اطلب عبر إنستغرام</a>`}<p></p><div class="gallery">${a.images.map(u => `<img loading="lazy" src="${esc(u)}" alt="">`).join("")}</div>`;
-    } else if (h === "admin") await admin();
+      pics = a.images;
+      app.innerHTML = `<h2>${esc(a.title)}</h2><p>${esc(a.game)} | ${price(a)}</p><div class="info">${info(a)}</div><p style="white-space:pre-line">${esc(a.details)}</p>${a.sold ? "" : `<a class="btn" href="https://ig.me/m/${INSTA}">اطلب عبر إنستغرام</a>`}<p>اضغط على الصورة لتكبيرها</p><div class="gallery">${pics.map((u,i) => `<img src="${esc(u)}" data-i="${i}" alt="">`).join("")}</div>`;
+      app.querySelectorAll("[data-i]").forEach(m => m.onclick = () => zoom(+m.dataset.i));
+    }
   } catch (e) { app.textContent = "تعذر التحميل: " + e.message; }
 }
 
@@ -79,7 +95,7 @@ async function admin() {
   const {data:{session}} = await db.auth.getSession();
   if (!session) {
     app.innerHTML = `<h2>دخول المالك</h2><form id="login"><input name="email" type="email" placeholder="البريد" required><input name="password" type="password" placeholder="كلمة المرور" required><button>دخول</button></form>`;
-    document.getElementById("login").onsubmit = async e => {
+    $("login").onsubmit = async e => {
       e.preventDefault();
       const {error} = await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
       error ? alert("بيانات الدخول غير صحيحة") : render();
@@ -87,9 +103,9 @@ async function admin() {
     return;
   }
   const items = await list();
-  app.innerHTML = `<h2>نشر حساب</h2><form id="add"><input name="title" placeholder="العنوان، مثل: تاون هول 18" required><select name="game">${options}</select><input name="price" placeholder="السعر" required><textarea name="details" rows="4" placeholder="التفاصيل"></textarea><input name="photos" type="file" accept="image/*" multiple required><button>نشر</button></form><h2>حساباتي</h2>${items.map(a => `<p>${esc(a.title)} <button data-s="${a.id}">${a.sold ? "إعادة للعرض" : "تم البيع"}</button> <button data-d="${a.id}">حذف</button></p>`).join("")}<button id="out">خروج</button>`;
-  document.getElementById("out").onclick = async () => { await db.auth.signOut(); render(); };
-  document.getElementById("add").onsubmit = async e => {
+  app.innerHTML = `<h2>نشر حساب</h2><form id="add"><input name="title" placeholder="العنوان" required><select name="game">${options}</select><input name="price" placeholder="السعر" required><input name="level" placeholder="المستوى (تاون هول)"><input name="heroes" placeholder="الأبطال"><input name="gems" placeholder="الجواهر / الكؤوس"><select name="transfer"><option value="">تغيير البريد؟</option><option>نعم</option><option>لا</option></select><textarea name="details" rows="4" placeholder="تفاصيل إضافية"></textarea><input name="photos" type="file" accept="image/*" multiple required><button>نشر</button></form><h2>حساباتي</h2>${items.map(a => `<p>${esc(a.title)} <a href="#a-${a.id}">عرض</a> <button data-s="${a.id}">${a.sold ? "إعادة للعرض" : "تم البيع"}</button> <button data-d="${a.id}">حذف</button></p>`).join("")}<button id="out">خروج</button>`;
+  $("out").onclick = async () => { await db.auth.signOut(); render(); };
+  $("add").onsubmit = async e => {
     e.preventDefault();
     const form = new FormData(e.target), btn = e.target.querySelector("button");
     btn.disabled = true; btn.textContent = "جارٍ النشر…";
@@ -101,7 +117,8 @@ async function admin() {
         if (error) throw error;
         images.push(db.storage.from("photos").getPublicUrl(path).data.publicUrl);
       }
-      const {error} = await db.from("accounts").insert({title:form.get("title"), game:form.get("game"), price:form.get("price"), details:form.get("details"), images});
+      form.delete("photos");
+      const {error} = await db.from("accounts").insert({...Object.fromEntries(form), images});
       if (error) throw error;
       alert("تم النشر"); render();
     } catch (err) { alert("لم يتم النشر: " + err.message); btn.disabled = false; btn.textContent = "نشر"; }
@@ -119,3 +136,4 @@ render();
 </script>
 </body>
 </html>
+
