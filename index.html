@@ -210,13 +210,76 @@ render();
  <script>
 const INSTA = "sup.gem";
 const TYPES = {price:["السعر","Price"], delivery:["التوصيل","Delivery"], receive:["الاستلام","Receiving"], site:["مشكلة في الموقع","Website problem"], other:["أخرى","Other"]};
+const ICONS = {"Clash of Clans":"⚔️", "Clash Royale":"👑", "Brawl Stars":"⭐"};
+let pickGame = "";
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+header{position:relative;padding-top:16px}
+.menu{position:absolute;top:12px;inset-inline-end:12px;z-index:8}
+.menu summary{list-style:none;font-size:1.7rem;cursor:pointer}
+.menu div{position:absolute;inset-inline-end:0;width:190px;display:grid;gap:8px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0008}
+.card{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#7c5cff,#22d3ee) border-box;box-shadow:0 8px 24px #0005;transition:.25s;animation:up .4s both}
+.card:hover,.card:active{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 34px #7c5cff77}
+.card img{border-bottom:2px solid #7c5cff}
+.card.deal{border:3px solid #ffc53d;background:var(--card)}
+@keyframes up{from{opacity:0;translate:0 16px}}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:440px;margin:14px auto}
+.games button{border-radius:18px;padding:12px 4px;font-size:.8rem;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.games button span{display:block;font-size:2rem}
+.games button.on{border:2px solid #22d3ee;box-shadow:0 0 16px #22d3ee88}
+.float{left:16px;transform:none;width:58px;height:58px;padding:13px;border:0;border-radius:18px;background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4)}
+.msg{position:relative;border-top:1px solid var(--line);margin-top:8px}
+</style>`);
+
+const tiles = () => `<div class="games">${GAMES.map(g => `<button data-game="${g}" class="${pickGame === g ? "on" : ""}"><span>${ICONS[g]}</span>${g}</button>`).join("")}</div>`;
 
 document.addEventListener("click", e => {
+  const g = e.target.closest("[data-game]");
+  if (g) {
+    pickGame = location.hash === "#accounts" && pickGame === g.dataset.game ? "" : g.dataset.game;
+    if (location.hash === "#accounts") render(); else location.hash = "accounts";
+    return;
+  }
   const a = e.target.closest('a[href*="ig.me"], a[href*="instagram.com"]');
   if (!a) return;
   e.preventDefault();
   location.href = "https://www.instagram.com/" + INSTA + "/";
 });
+
+chrome = function () {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t("rtl","ltr");
+  document.documentElement.dataset.theme = theme;
+  $("header").innerHTML = `<b>💎 ${t("سوبر جيم","Super Gem")}</b><a href="#home">${t("الرئيسية","Home")}</a><a href="#accounts">${t("الحسابات","Accounts")}</a><a href="#contact">${t("شكوى أو تعليق","Feedback")}</a><details class="menu"><summary>☰</summary><div><button id="lang">🌐 ${t("English","العربية")}</button><button id="theme">${theme === "dark" ? "☀️ " + t("نهاري","Light") : "🌙 " + t("ليلي","Dark")}</button><button id="share">🔗 ${t("مشاركة الموقع","Share")}</button></div></details>`;
+  $("#lang").onclick = () => { lang = t("en","ar"); save("lang", lang); render(); };
+  $("#theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; save("theme", theme); render(); };
+  $("#share").onclick = async () => {
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) await navigator.share({title:"Super Gem", url});
+      else { await navigator.clipboard.writeText(url); alert(t("تم نسخ الرابط","Link copied")); }
+    } catch {}
+  };
+  $(".float").setAttribute("aria-label", "Instagram");
+  $(".float").innerHTML = '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff"/></svg>';
+};
+
+list = function (all) {
+  app.innerHTML = `${tiles()}<div class="box"><input id="q" placeholder="🔍 ${t("ابحث عن حساب","Search")}" value="${esc(find)}"><details><summary>⚙️ ${t("الفلترة والترتيب","Filter and sort")}</summary><p><select id="o"><option value="">${t("الأحدث","Newest")}</option><option value="1">${t("السعر: من الأقل","Price: low first")}</option><option value="-1">${t("السعر: من الأعلى","Price: high first")}</option></select></p><p><input id="max" inputmode="decimal" placeholder="${t("أعلى سعر","Max price")}"></p><label><input type="checkbox" id="av"> ${t("المتاح فقط","Available")}</label> <label><input type="checkbox" id="dl"> ${t("العروض فقط","Deals")}</label></details></div><p id="n"></p><div id="r"></div>`;
+  const show = () => {
+    find = $("#q").value;
+    const q = find.trim().toLowerCase(), max = num($("#max").value), d = +$("#o").value;
+    const r = all.filter(a => {
+      const heroes = Object.keys(a.heroes_data?.h || {}).map(n => n + " " + (HEROES[a.game]?.find(x => x[1] === n)?.[0] || ""));
+      return (!pickGame || a.game === pickGame) && (!$("#av").checked || !a.sold) && (!$("#dl").checked || tag(a)) && (!max || num(a.price) <= max) && [a.title,a.details,a.level,...heroes].join(" ").toLowerCase().includes(q);
+    });
+    if (d) r.sort((x,y) => d * (num(x.price) - num(y.price)));
+    $("#n").textContent = t("النتائج: ","Results: ") + r.length;
+    $("#r").innerHTML = grid(r);
+  };
+  ["q","o","max","av","dl"].forEach(id => $("#" + id).oninput = show);
+  show();
+};
 
 contact = function () {
   const nick = load("nick", "");
@@ -233,24 +296,61 @@ contact = function () {
   };
 };
 
-const oldAdmin = admin;
+const viewCount = async id => (await db.from("views").select("*", {count:"exact", head:true}).eq("account_id", id)).count ?? 0;
+const hiddenIds = () => JSON.parse(load("hid", "[]"));
+
+function inbox(msgs) {
+  const hid = hiddenIds(), shown = msgs.filter(m => !hid.includes(m.id)), gone = msgs.filter(m => hid.includes(m.id));
+  const item = (m, buttons) => `<div class="msg"><p><b>${esc(m.contact || "بدون اسم")}</b> | ${TYPES[m.type]?.[0] || "أخرى"}</p><p style="white-space:pre-line">${esc(m.body)}</p>${buttons}</div>`;
+  $("#panel").innerHTML = `<div class="box">${shown.map(m => item(m, `<button data-hide="${m.id}">✕</button>`)).join("") || "لا توجد رسائل"}</div><details class="box"><summary>المخفية (${gone.length})</summary>${gone.map(m => item(m, `<button data-back="${m.id}">استرجاع</button> <button data-kill="${m.id}">حذف نهائي</button>`)).join("")}</details>`;
+  $("#inbox").textContent = `💬 الرسائل (${shown.length})`;
+  $("#panel").onclick = async e => {
+    const {hide, back, kill} = e.target.dataset;
+    if (hide) save("hid", JSON.stringify([...hid, +hide]));
+    else if (back) save("hid", JSON.stringify(hid.filter(i => i !== +back)));
+    else if (kill && confirm("حذف نهائي من الموقع؟")) {
+      const {error} = await db.from("messages").delete().eq("id", kill);
+      if (error) return alert(error.message);
+      msgs = msgs.filter(m => m.id !== +kill);
+    } else return;
+    inbox(msgs);
+  };
+}
+
+const baseAdmin = admin;
 admin = async function () {
-  await oldAdmin();
+  await baseAdmin();
   if (!$("#out")) return;
   app.querySelectorAll("[data-m]").forEach(b => b.closest(".box").remove());
   app.querySelectorAll("h2").forEach(h => { if (h.textContent.startsWith("الرسائل")) h.remove(); });
-  const msgs = await rows("messages"), groups = {};
-  msgs.forEach(m => (groups[m.contact || "بدون اسم"] ||= []).push(m));
-  const html = Object.entries(groups).map(([n, l]) => `<details class="box"><summary><b>${esc(n)}</b> (${l.length})</summary>${l.map(m => `<div><hr><b>${TYPES[m.type]?.[0] || "أخرى"}</b><p style="white-space:pre-line">${esc(m.body)}</p><small>${new Date(m.created_at).toLocaleDateString("ar")}</small><br><button data-x="${m.id}">حذف</button></div>`).join("")}</details>`).join("");
-  app.insertAdjacentHTML("afterbegin", `<button id="inbox">💬 الرسائل (${msgs.length})</button><div id="panel" hidden>${html || "لا توجد رسائل"}</div>`);
+  const msgs = await rows("messages"), visitors = await viewCount(0);
+  if ($("#inbox")) return;
+  app.insertAdjacentHTML("afterbegin", `<div class="box">👀 عدد الزوار: <b>${visitors}</b></div><button id="inbox"></button><div id="panel" hidden></div>`);
   $("#inbox").onclick = () => $("#panel").hidden = !$("#panel").hidden;
-  app.querySelectorAll("[data-x]").forEach(b => b.onclick = async () => {
-    if (!confirm("حذف الرسالة؟")) return;
-    const {error} = await db.from("messages").delete().eq("id", b.dataset.x);
-    error ? alert(error.message) : b.parentElement.remove();
-  });
+  inbox(msgs);
+  for (const b of app.querySelectorAll("[data-e]")) {
+    const n = await viewCount(+b.dataset.e);
+    b.parentElement.insertAdjacentHTML("beforeend", `<div>👁️ شاهده: ${n}</div>`);
+  }
 };
-render();
+
+async function track(h) {
+  if (h === "admin" || (await db.auth.getSession()).data.session) return;
+  let v = load("vid", "");
+  if (!v) { v = crypto.randomUUID(); save("vid", v); }
+  await db.from("views").insert({visitor:v, account_id:0});
+  if (h.startsWith("a-")) await db.from("views").insert({visitor:v, account_id:+h.slice(2)});
+}
+
+const baseRender = render;
+render = async function () {
+  await baseRender();
+  const h = location.hash.slice(1) || "home";
+  if (h === "home" && $("#s") && !$(".games")) $("#s").insertAdjacentHTML("afterend", tiles());
+  track(h);
+};
+window.onhashchange = render;
+setTimeout(() => render(), 600);
 </script>
 </body>
 </html>
