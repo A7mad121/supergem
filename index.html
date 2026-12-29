@@ -3,131 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سوبر جيم</title>
+<title>سوبر جيم | Super Gem</title>
 <style>
-:root{color-scheme:dark}
+:root{--bg:#0b0d17;--top:#232052;--card:#161a2b;--ink:#eef0ff;--line:#ffffff22}
+[data-theme=light]{--bg:#f6f5ff;--top:#ddd8ff;--card:#fff;--ink:#1d1740;--line:#0002}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:#0b0d17}
-body{margin:0;min-height:100vh;font-family:system-ui,Tahoma,sans-serif;color:#eef0ff;line-height:1.7;text-align:center;background:radial-gradient(circle at top,#232052,#0b0d17 65%) no-repeat #0b0d17}
-header{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:14px;border-bottom:1px solid #ffffff14}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;font-family:system-ui,Tahoma,sans-serif;line-height:1.7;text-align:center;color:var(--ink);background:radial-gradient(circle at top,var(--top),var(--bg) 65%) no-repeat var(--bg)}
+header{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;padding:12px;border-bottom:1px solid var(--line)}
 header b{width:100%;font-size:1.4rem}
-a{color:#eef0ff;text-decoration:none}
-main{max-width:960px;margin:auto;padding:16px 16px 110px}
-.hero{padding:28px 0}
-.hero h1{font-size:1.9rem;margin:8px 0;background:linear-gradient(90deg,#22d3ee,#c084fc);-webkit-background-clip:text;color:transparent}
-.btn,button{display:inline-block;background:linear-gradient(90deg,#7c5cff,#22d3ee);color:#fff;border:0;border-radius:99px;padding:10px 24px;font:inherit;font-weight:700;cursor:pointer}
+a{color:var(--ink);text-decoration:none}
+main{max-width:960px;margin:auto;padding:16px 14px 100px}
+.btn,button{display:inline-block;background:linear-gradient(90deg,#7c5cff,#0ea5c6);color:#fff;border:0;border-radius:99px;padding:9px 20px;font:inherit;font-weight:700;cursor:pointer}
+.off{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.card{width:240px;background:#161a2b;border:1px solid #ffffff14;border-radius:18px;overflow:hidden}
+.card{width:240px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.card div{padding:12px}
-.price{color:#22d3ee;font-weight:700}
-.sold{color:#ff6b81;font-weight:700}
-.info{max-width:420px;margin:12px auto;background:#161a2b;border-radius:16px;padding:8px}
-.gallery img{width:100%;max-width:600px;border-radius:16px;margin-bottom:12px;cursor:zoom-in}
-form,.tools{display:grid;gap:10px;max-width:420px;margin:0 auto 16px}
-input,select,textarea{font:inherit;text-align:center;padding:11px;background:#161a2b;color:#eef0ff;border:1px solid #ffffff26;border-radius:12px}
-.float{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);font-size:1.3rem;padding:14px 40px;white-space:nowrap;border:2px solid #fff}
-#box{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
-#box img{max-width:96%;max-height:78vh}
+.card div{padding:10px}
+.deal{border:3px solid #ffc53d;box-shadow:0 0 22px #ffc53d88}
+.tag{display:inline-block;background:#ffc53d;color:#1d1740;border-radius:99px;padding:2px 14px;font-weight:700}
+.sold{color:#ff5570;font-weight:700}
+.box,form{max-width:440px;margin:12px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+form{display:grid;gap:9px}
+input,select,textarea{font:inherit;text-align:center;width:100%;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+input[type=checkbox]{width:auto}
+.hero-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;align-items:center}
+.gallery img{width:100%;max-width:600px;border-radius:14px;margin-bottom:12px}
+.float{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:1.15rem;padding:12px 28px;white-space:nowrap;border:2px solid #fff}
+#zoom{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#zoom img{max-width:96%;max-height:78vh}
 </style>
 </head>
 <body>
-<header><b>💎 سوبر جيم</b><a href="#home">الرئيسية</a><a href="#accounts">الحسابات</a></header>
-<main id="app"></main>
-<a class="btn float" id="ask" href="https://ig.me/m/el.p.store">💬 استفسر الآن</a>
-<div id="box" hidden><img id="big" alt=""><div><button id="prev">السابق</button> <button id="close">✕</button> <button id="next">التالي</button></div></div>
+<header></header>
+<main></main>
+<a class="btn float" href="https://www.instagram.com/el.p.store/" target="_blank"></a>
+<div id="zoom" hidden><img alt=""><div><button id="prev">❮</button> <button id="close">✕</button> <button id="next">❯</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const db = supabase.createClient("https://mpditoyrigdazrzjgxfj.supabase.co", "sb_publishable_hKGiErN1ulPkbs8jXQXGIw_nC-yfJQi");
-const INSTA = "el.p.store";
-const $ = id => document.getElementById(id);
-const app = $("app");
+const $ = s => document.querySelector(s), app = $("main");
+const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let lang = load("lang", "ar"), theme = load("theme", "dark"), pics = [], at = 0, editing = null, find = "";
+const t = (a, e) => lang === "ar" ? a : e;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const options = ["Clash of Clans","Clash Royale","Brawl Stars"].map(g => `<option>${g}</option>`).join("");
 const num = s => parseFloat(String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g, "")) || 0;
-const price = a => a.sold ? '<span class="sold">تم البيع</span>' : `<span class="price">${esc(a.price)}</span>`;
-const card = a => `<a class="card" href="#a-${a.id}"><img loading="lazy" src="${esc(a.images[0])}" alt=""><div><b>${esc(a.title)}</b><br>${esc(a.game)}<br>${a.level ? "المستوى: " + esc(a.level) + "<br>" : ""}${price(a)}</div></a>`;
-const info = a => [["المستوى",a.level],["الأبطال",a.heroes],["الجواهر / الكؤوس",a.gems],["تغيير البريد",a.transfer]].filter(x => x[1]).map(x => `<div><b>${x[0]}:</b> ${esc(x[1])}</div>`).join("");
+const GAMES = ["Clash of Clans","Clash Royale","Brawl Stars"];
+const HEROES = {
+ "Clash of Clans": [["ملك البرابرة","Barbarian King"],["ملكة الرماة","Archer Queen"],["أمير التوابع","Minion Prince"],["الحارس الكبير","Grand Warden"],["البطلة الملكية","Royal Champion"],["دوق التنين","Dragon Duke"]],
+ "Clash Royale": [["الفارس الذهبي","Golden Knight"],["ملكة الرماة","Archer Queen"],["ملك الهياكل","Skeleton King"],["عامل المنجم","Mighty Miner"],["الراهب","Monk"],["الأمير الصغير","Little Prince"],["غوبلنشتاين","Goblinstein"],["الزعيمة اللصة","Boss Bandit"]],
+ "Brawl Stars": []
+};
+const STATS = {
+ "Clash of Clans": [["السكنات الكلية","Total skins"],["مستوى الخبرة","XP level"],["مستوى الأسوار","Wall level"]],
+ "Clash Royale": [["الكؤوس","Trophies"],["البطاقات المطورة","Evolutions"],["بطاقات بأعلى مستوى","Max cards"],["السكنات","Skins"]],
+ "Brawl Stars": [["الكؤوس","Trophies"],["عدد المقاتلين","Brawlers"],["مقاتلون قوة 11","Power 11"],["هايبر تشارج","Hypercharges"],["السكنات","Skins"]]
+};
+const DEALS = { offer:["🔥 عرض","🔥 Offer"], sale:["⬇️ تخفيض","⬇️ Sale"], discount:["٪ خصم","% Discount"] };
 
-let pics = [], at = 0;
-const zoom = i => { at = (i + pics.length) % pics.length; $("big").src = pics[at]; $("box").hidden = false; };
-$("next").onclick = () => zoom(at + 1);
-$("prev").onclick = () => zoom(at - 1);
-$("close").onclick = () => $("box").hidden = true;
+const price = a => a.sold ? `<span class="sold">${t("تم البيع","Sold")}</span>` : `${a.offer && a.old_price ? `<s>${esc(a.old_price)}</s> ` : ""}<b>${esc(a.price)}</b>`;
+const tag = a => DEALS[a.offer] && !a.sold ? `<span class="tag">${t(...DEALS[a.offer])}</span><br>` : "";
+const card = a => `<a class="card ${tag(a) ? "deal" : ""}" href="#a-${a.id}"><img loading="lazy" src="${esc(a.images[0])}" alt=""><div>${tag(a)}<b>${esc(a.title)}</b><br>${esc(a.game)}<br>${price(a)}</div></a>`;
+const grid = l => `<div class="grid">${l.map(card).join("") || t("لا توجد حسابات","No accounts")}</div>`;
 
-async function list() {
-  const {data, error} = await db.from("accounts").select("*").order("created_at", {ascending:false});
+async function rows(table) {
+  const {data, error} = await db.from(table).select("*").order("created_at", {ascending:false});
   if (error) throw error;
   return data;
 }
+function chrome() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t("rtl","ltr");
+  document.documentElement.dataset.theme = theme;
+  $("header").innerHTML = `<b>💎 ${t("سوبر جيم","Super Gem")}</b><a href="#home">${t("الرئيسية","Home")}</a><a href="#accounts">${t("الحسابات","Accounts")}</a><a href="#contact">${t("شكوى أو تعليق","Feedback")}</a><button class="off" id="lang">${t("English","العربية")}</button><button class="off" id="theme">${theme === "dark" ? "☀️" : "🌙"}</button>`;
+  $("#lang").onclick = () => { lang = t("en","ar"); save("lang", lang); render(); };
+  $("#theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; save("theme", theme); render(); };
+  $(".float").textContent = t("📷 تابعنا على إنستغرام","📷 Our Instagram");
+}
+const zoom = i => { at = (i + pics.length) % pics.length; $("#zoom img").src = pics[at]; $("#zoom").hidden = false; };
+$("#next").onclick = () => zoom(at + 1);
+$("#prev").onclick = () => zoom(at - 1);
+$("#close").onclick = () => $("#zoom").hidden = true;
 
 async function render() {
   const h = location.hash.slice(1) || "home";
-  $("box").hidden = true;
-  $("ask").hidden = h === "admin" || h.startsWith("a-");
+  chrome();
+  $("#zoom").hidden = true;
+  $(".float").hidden = h === "admin";
   try {
     if (h === "admin") return await admin();
-    const all = await list();
+    if (h === "contact") return contact();
+    const all = await rows("accounts");
     if (h === "home") {
-      app.innerHTML = `<div class="hero"><div style="font-size:72px">💎</div><h1>حسابك الأسطوري يبدأ من هنا</h1><p>حسابات كلاش أوف كلانس وكلاش رويال وبراول ستارز</p><a class="btn" href="#accounts">تصفح الحسابات</a></div><h2>أحدث الحسابات</h2><div class="grid">${all.slice(0,4).map(card).join("") || "لا توجد حسابات بعد"}</div>`;
-    } else if (h === "accounts") {
-      app.innerHTML = `<div class="tools"><input id="q" placeholder="ابحث عن حساب"><select id="f"><option value="">كل الألعاب</option>${options}</select><select id="s"><option value="new">الأحدث</option><option value="low">السعر: من الأقل</option><option value="high">السعر: من الأعلى</option></select><label><input type="checkbox" id="only"> المتاح فقط</label></div><div class="grid" id="g"></div>`;
-      const show = () => {
-        const q = $("q").value.trim().toLowerCase();
-        const r = all.filter(a => (!$("f").value || a.game === $("f").value) && (!$("only").checked || !a.sold) && [a.title,a.details,a.level,a.heroes,a.gems].join(" ").toLowerCase().includes(q));
-        if ($("s").value !== "new") r.sort((x,y) => ($("s").value === "low" ? 1 : -1) * (num(x.price) - num(y.price)));
-        $("g").innerHTML = r.map(card).join("") || "لا توجد نتائج";
-      };
-      ["q","f","s","only"].forEach(id => $(id).oninput = show);
-      show();
-    } else {
-      const a = all.find(x => "a-" + x.id === h);
-      if (!a) { app.textContent = "الحساب غير موجود"; return; }
-      pics = a.images;
-      app.innerHTML = `<h2>${esc(a.title)}</h2><p>${esc(a.game)} | ${price(a)}</p><div class="info">${info(a)}</div><p style="white-space:pre-line">${esc(a.details)}</p>${a.sold ? "" : `<a class="btn" href="https://ig.me/m/${INSTA}">اطلب عبر إنستغرام</a>`}<p>اضغط على الصورة لتكبيرها</p><div class="gallery">${pics.map((u,i) => `<img src="${esc(u)}" data-i="${i}" alt="">`).join("")}</div>`;
-      app.querySelectorAll("[data-i]").forEach(m => m.onclick = () => zoom(+m.dataset.i));
-    }
-  } catch (e) { app.textContent = "تعذر التحميل: " + e.message; }
+      const deals = all.filter(a => tag(a));
+      app.innerHTML = `<h1>${t("حسابك الأسطوري يبدأ من هنا","Your legendary account starts here")}</h1><form id="s"><input name="q" placeholder="${t("ابحث: تاون 16، ملك...","Search: TH16, king...")}"><button>${t("بحث","Search")}</button></form>${deals.length ? `<h2>${t("عروض مميزة","Hot deals")}</h2>${grid(deals)}` : ""}<h2>${t("أحدث الحسابات","Latest accounts")}</h2>${grid(all.slice(0,6))}`;
+      $("#s").onsubmit = e => { e.preventDefault(); find = e.target.q.value; location.hash = "accounts"; };
+    } else if (h === "accounts") list(all);
+    else detail(all.find(a => "a-" + a.id === h));
+  } catch (e) { app.textContent = t("تعذر التحميل: ","Error: ") + e.message; }
 }
-
+function list(all) {
+  let game = "";
+  app.innerHTML = `<div class="box"><input id="q" placeholder="🔍 ${t("ابحث عن حساب","Search")}" value="${esc(find)}"><p>${["",...GAMES].map(g => `<button class="${g ? "off" : ""}" data-g="${g}">${g || t("الكل","All")}</button>`).join(" ")}</p><select id="o"><option value="">${t("الأحدث","Newest")}</option><option value="1">${t("السعر: من الأقل","Price: low first")}</option><option value="-1">${t("السعر: من الأعلى","Price: high first")}</option></select><label><input type="checkbox" id="av"> ${t("المتاح فقط","Available")}</label> <label><input type="checkbox" id="dl"> ${t("العروض فقط","Deals")}</label></div><div id="r"></div>`;
+  const show = () => {
+    find = $("#q").value;
+    const q = find.trim().toLowerCase();
+    const r = all.filter(a => {
+      const names = Object.keys(a.heroes_data?.h || {}).map(n => n + " " + (HEROES[a.game]?.find(x => x[1] === n)?.[0] || ""));
+      return (!game || a.game === game) && (!$("#av").checked || !a.sold) && (!$("#dl").checked || tag(a)) && [a.title,a.details,a.level,a.gems,a.heroes,...names].join(" ").toLowerCase().includes(q);
+    });
+    const d = +$("#o").value;
+    if (d) r.sort((x,y) => d * (num(x.price) - num(y.price)));
+    $("#r").innerHTML = grid(r);
+  };
+  app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
+    game = b.dataset.g;
+    app.querySelectorAll("[data-g]").forEach(x => x.className = x === b ? "" : "off");
+    show();
+  });
+  ["q","o","av","dl"].forEach(id => $("#" + id).oninput = show);
+  show();
+}
+function detail(a) {
+  if (!a) { app.textContent = t("الحساب غير موجود","Not found"); return; }
+  pics = a.images;
+  const d = a.heroes_data || {};
+  const line = (k, v) => v ? `<div><b>${k}:</b> ${esc(v)}</div>` : "";
+  const heroes = (HEROES[a.game] || []).filter(x => d.h?.[x[1]]).map(x => { const [l,s] = d.h[x[1]]; return `<div>✅ <b>${t(...x)}</b> ${l ? t("ليفل ","Lv ") + esc(l) : ""} ${s ? "| " + t("سكنات ","Skins ") + esc(s) : ""}</div>`; }).join("");
+  const stats = (STATS[a.game] || []).map(x => line(t(...x), d.s?.[x[1]])).join("");
+  app.innerHTML = `${tag(a)}<h2>${esc(a.title)}</h2><p>${esc(a.game)} | ${price(a)}</p><div class="box">${line(t("المستوى","Level"), a.level)}${line(t("عمر الحساب","Account age"), a.age)}${line(t("الجواهر","Gems"), a.gems)}${line(t("تغيير البريد","Email change"), a.transfer === "نعم" ? t("نعم","Yes") : a.transfer && t("لا","No"))}${stats}${line(t("الأبطال","Heroes"), a.heroes)}</div>${heroes ? `<div class="box">${heroes}</div>` : ""}<p style="white-space:pre-line">${esc(a.details)}</p>${a.sold ? "" : `<a class="btn" href="https://ig.me/m/el.p.store">${t("اطلب عبر إنستغرام","Order on Instagram")}</a>`}<p>${t("اضغط الصورة لتكبيرها","Tap a photo to zoom")}</p><div class="gallery">${pics.map((u,i) => `<img src="${esc(u)}" data-i="${i}" alt="">`).join("")}</div>`;
+  app.querySelectorAll("[data-i]").forEach(m => m.onclick = () => zoom(+m.dataset.i));
+}
+function contact() {
+  app.innerHTML = `<h2>${t("شكوى أو تعليق","Feedback")}</h2><p>${t("رسالتك يقرؤها المالك فقط","Only the owner can read this")}</p><form id="m"><input name="contact" maxlength="100" placeholder="${t("حسابك للرد (اختياري)","Your contact (optional)")}"><textarea name="body" rows="5" maxlength="1000" required placeholder="${t("اكتب رسالتك","Your message")}"></textarea><button>${t("إرسال","Send")}</button></form>`;
+  $("#m").onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await db.from("messages").insert(Object.fromEntries(new FormData(e.target)));
+    if (error) return alert(error.message);
+    e.target.reset();
+    alert(t("وصلت رسالتك، شكراً","Sent, thank you"));
+  };
+}
 async function admin() {
   const {data:{session}} = await db.auth.getSession();
   if (!session) {
-    app.innerHTML = `<h2>دخول المالك</h2><form id="login"><input name="email" type="email" placeholder="البريد" required><input name="password" type="password" placeholder="كلمة المرور" required><button>دخول</button></form>`;
-    $("login").onsubmit = async e => {
+    app.innerHTML = `<h2>دخول المالك</h2><form id="in"><input name="email" type="email" placeholder="البريد" required><input name="password" type="password" placeholder="كلمة المرور" required><button>دخول</button></form>`;
+    $("#in").onsubmit = async e => {
       e.preventDefault();
       const {error} = await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
       error ? alert("بيانات الدخول غير صحيحة") : render();
     };
     return;
   }
-  const items = await list();
-  app.innerHTML = `<h2>نشر حساب</h2><form id="add"><input name="title" placeholder="العنوان" required><select name="game">${options}</select><input name="price" placeholder="السعر" required><input name="level" placeholder="المستوى (تاون هول)"><input name="heroes" placeholder="الأبطال"><input name="gems" placeholder="الجواهر / الكؤوس"><select name="transfer"><option value="">تغيير البريد؟</option><option>نعم</option><option>لا</option></select><textarea name="details" rows="4" placeholder="تفاصيل إضافية"></textarea><input name="photos" type="file" accept="image/*" multiple required><button>نشر</button></form><h2>حساباتي</h2>${items.map(a => `<p>${esc(a.title)} <a href="#a-${a.id}">عرض</a> <button data-s="${a.id}">${a.sold ? "إعادة للعرض" : "تم البيع"}</button> <button data-d="${a.id}">حذف</button></p>`).join("")}<button id="out">خروج</button>`;
-  $("out").onclick = async () => { await db.auth.signOut(); render(); };
-  $("add").onsubmit = async e => {
+  const items = await rows("accounts"), msgs = await rows("messages");
+  const old = editing;
+  const inp = (n, p) => `<input name="${n}" placeholder="${p}">`;
+  app.innerHTML = `<h2>${old ? "تعديل حساب" : "نشر حساب"}</h2><form id="add">${inp("title","العنوان")}<select name="game">${GAMES.map(g => `<option>${g}</option>`).join("")}</select>${inp("price","السعر")}<select name="offer"><option value="">بدون عرض</option>${Object.entries(DEALS).map(([k,v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>${inp("old_price","السعر قبل العرض")}${inp("level","المستوى (تاون هول / أرينا)")}${inp("age","عمر الحساب")}${inp("gems","الجواهر")}<select name="transfer"><option value="">تغيير البريد؟</option><option>نعم</option><option>لا</option></select><div id="x"></div><textarea name="details" rows="4" placeholder="تفاصيل إضافية"></textarea><label>الصور ${old ? "(اتركها فارغة للإبقاء على القديمة)" : ""}<input name="photos" type="file" accept="image/*" multiple ${old ? "" : "required"}></label><button>${old ? "حفظ التعديل" : "نشر"}</button>${old ? '<button type="button" class="off" id="cancel">إلغاء</button>' : ""}</form><h2>حساباتي</h2>${items.map(a => `<div class="box">${esc(a.title)}<br><button data-e="${a.id}">تعديل</button> <button data-s="${a.id}">${a.sold ? "إعادة للعرض" : "تم البيع"}</button> <button data-d="${a.id}">حذف</button></div>`).join("")}<h2>الرسائل (${msgs.length})</h2>${msgs.map(m => `<div class="box"><p style="white-space:pre-line">${esc(m.body)}</p><small>${esc(m.contact)} | ${new Date(m.created_at).toLocaleDateString("ar")}</small><br><button data-m="${m.id}">حذف</button></div>`).join("")}<button id="out">خروج</button>`;
+  const f = $("#add"), el = f.elements;
+  el.title.required = el.price.required = true;
+  const fields = () => {
+    const g = el.game.value, d = old?.game === g ? old.heroes_data || {} : {};
+    $("#x").innerHTML = HEROES[g].map((x,i) => { const v = d.h?.[x[1]]; return `<div class="hero-row"><label><input type="checkbox" name="hc${i}" ${v ? "checked" : ""}> ${x[0]}</label><input name="hl${i}" placeholder="ليفل" value="${esc(v?.[0])}"><input name="hs${i}" placeholder="سكنات" value="${esc(v?.[1])}"></div>`; }).join("") + STATS[g].map((x,i) => `<input name="st${i}" placeholder="${x[0]}" value="${esc(d.s?.[x[1]])}">`).join("");
+  };
+  if (old) ["title","game","price","offer","old_price","level","age","gems","transfer","details"].forEach(k => el[k].value = old[k] || "");
+  el.game.onchange = fields;
+  fields();
+  if (old) $("#cancel").onclick = () => { editing = null; render(); };
+  $("#out").onclick = async () => { await db.auth.signOut(); editing = null; render(); };
+  f.onsubmit = async e => {
     e.preventDefault();
-    const form = new FormData(e.target), btn = e.target.querySelector("button");
-    btn.disabled = true; btn.textContent = "جارٍ النشر…";
+    const btn = f.querySelector("button"), g = el.game.value, h = {}, s = {};
+    HEROES[g].forEach((x,i) => { if (el["hc"+i].checked) h[x[1]] = [el["hl"+i].value, el["hs"+i].value]; });
+    STATS[g].forEach((x,i) => { if (el["st"+i].value) s[x[1]] = el["st"+i].value; });
+    const row = {heroes_data:{h, s}};
+    ["title","game","price","offer","old_price","level","age","gems","transfer","details"].forEach(k => row[k] = el[k].value);
+    btn.disabled = true;
     try {
       const images = [];
-      for (const file of form.getAll("photos")) {
+      for (const file of el.photos.files) {
         const path = crypto.randomUUID() + "." + file.name.split(".").pop();
         const {error} = await db.storage.from("photos").upload(path, file);
         if (error) throw error;
         images.push(db.storage.from("photos").getPublicUrl(path).data.publicUrl);
       }
-      form.delete("photos");
-      const {error} = await db.from("accounts").insert({...Object.fromEntries(form), images});
+      if (images.length) row.images = images;
+      const q = db.from("accounts");
+      const {error} = await (old ? q.update(row).eq("id", old.id) : q.insert(row));
       if (error) throw error;
-      alert("تم النشر"); render();
-    } catch (err) { alert("لم يتم النشر: " + err.message); btn.disabled = false; btn.textContent = "نشر"; }
+      alert("تم الحفظ"); editing = null; render();
+    } catch (err) { alert("لم يتم الحفظ: " + err.message); btn.disabled = false; }
   };
-  app.querySelectorAll("[data-s],[data-d]").forEach(b => b.onclick = async () => {
-    const id = b.dataset.s || b.dataset.d, a = items.find(x => String(x.id) === id);
-    if (b.dataset.d && !confirm("حذف الحساب؟")) return;
-    const t = db.from("accounts");
-    const {error} = await (b.dataset.d ? t.delete() : t.update({sold: !a.sold})).eq("id", id);
+  app.querySelectorAll("[data-e]").forEach(b => b.onclick = async () => { editing = items.find(a => a.id == b.dataset.e); await render(); scrollTo(0,0); });
+  app.querySelectorAll("[data-s],[data-d],[data-m]").forEach(b => b.onclick = async () => {
+    const {s, d, m} = b.dataset;
+    if (!s && !confirm("تأكيد الحذف؟")) return;
+    const q = db.from(m ? "messages" : "accounts");
+    const {error} = await (s ? q.update({sold: !items.find(a => a.id == s).sold}) : q.delete()).eq("id", s || d || m);
     error ? alert(error.message) : render();
   });
 }
@@ -136,4 +209,3 @@ render();
 </script>
 </body>
 </html>
-
