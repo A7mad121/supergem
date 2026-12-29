@@ -207,5 +207,50 @@ async function admin() {
 window.onhashchange = render;
 render();
 </script>
+ <script>
+const INSTA = "sup.gem";
+const TYPES = {price:["السعر","Price"], delivery:["التوصيل","Delivery"], receive:["الاستلام","Receiving"], site:["مشكلة في الموقع","Website problem"], other:["أخرى","Other"]};
+
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href*="ig.me"], a[href*="instagram.com"]');
+  if (!a) return;
+  e.preventDefault();
+  location.href = "https://www.instagram.com/" + INSTA + "/";
+});
+
+contact = function () {
+  const nick = load("nick", "");
+  app.innerHTML = `<h2>${t("شكوى أو تعليق","Feedback")}</h2><form id="m"><input name="nick" required maxlength="30" placeholder="${t("اسمك المستعار (لا يتغير لاحقاً)","Nickname (cannot be changed)")}" value="${esc(nick)}" ${nick ? "readonly" : ""}><select name="type" required><option value="">${t("نوع المشكلة","Problem type")}</option>${Object.entries(TYPES).map(([k,v]) => `<option value="${k}">${t(...v)}</option>`).join("")}</select><textarea name="body" rows="5" maxlength="1000" required placeholder="${t("اكتب رسالتك","Your message")}"></textarea><button>${t("إرسال","Send")}</button></form>`;
+  $("#m").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target.elements, name = f.nick.value.trim();
+    if (!name) return;
+    const {error} = await db.from("messages").insert({contact:name, type:f.type.value, body:f.body.value});
+    if (error) return alert(error.message);
+    save("nick", name);
+    alert(t("وصلت رسالتك، شكراً","Sent, thank you"));
+    contact();
+  };
+};
+
+const oldAdmin = admin;
+admin = async function () {
+  await oldAdmin();
+  if (!$("#out")) return;
+  app.querySelectorAll("[data-m]").forEach(b => b.closest(".box").remove());
+  app.querySelectorAll("h2").forEach(h => { if (h.textContent.startsWith("الرسائل")) h.remove(); });
+  const msgs = await rows("messages"), groups = {};
+  msgs.forEach(m => (groups[m.contact || "بدون اسم"] ||= []).push(m));
+  const html = Object.entries(groups).map(([n, l]) => `<details class="box"><summary><b>${esc(n)}</b> (${l.length})</summary>${l.map(m => `<div><hr><b>${TYPES[m.type]?.[0] || "أخرى"}</b><p style="white-space:pre-line">${esc(m.body)}</p><small>${new Date(m.created_at).toLocaleDateString("ar")}</small><br><button data-x="${m.id}">حذف</button></div>`).join("")}</details>`).join("");
+  app.insertAdjacentHTML("afterbegin", `<button id="inbox">💬 الرسائل (${msgs.length})</button><div id="panel" hidden>${html || "لا توجد رسائل"}</div>`);
+  $("#inbox").onclick = () => $("#panel").hidden = !$("#panel").hidden;
+  app.querySelectorAll("[data-x]").forEach(b => b.onclick = async () => {
+    if (!confirm("حذف الرسالة؟")) return;
+    const {error} = await db.from("messages").delete().eq("id", b.dataset.x);
+    error ? alert(error.message) : b.parentElement.remove();
+  });
+};
+render();
+</script>
 </body>
 </html>
